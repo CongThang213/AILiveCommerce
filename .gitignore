@@ -1,0 +1,12 @@
+# Third-party software, not project code
+obs-studio/
+TikTok LIVE Studio/
+
+# Local tooling and secrets
+.claude/
+.env
+**/.env
+node_modules/
+dist/
+uploads/
+*.log

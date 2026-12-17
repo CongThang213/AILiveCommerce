@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e1015" />
+    <title>Live Desk · Phòng điều khiển</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="brand"><span class="brand-mark">L</span>Live Desk</div>
+      <nav class="tabs" aria-label="Điều hướng">
+        <button class="nav-item active" data-view="live">Phòng live</button>
+        <button class="nav-item" data-view="products">Sản phẩm <span class="nav-count" id="nav-product-count">00</span></button>
+        <button class="nav-item" data-view="guide">Hướng dẫn</button>
+      </nav>
+      <strong id="breadcrumb" hidden>Phòng livestream</strong>
+    </header>
+
+    <main>
+      <section class="page live-page" id="live-view">
+        <div class="session-bar">
+          <div class="session-title">
+            <span class="state-pill idle" id="session-pill">SẴN SÀNG</span>
+            <div><strong id="session-title">Chưa bắt đầu phiên</strong><small id="session-sub">Bấm Bắt đầu phiên để AI nhận câu hỏi</small></div>
+          </div>
+          <dl class="stats">
+            <div><dt>Thời gian</dt><dd id="timer">00:00</dd></div>
+            <div><dt>Bình luận</dt><dd id="message-total">0</dd></div>
+            <div><dt>Đã trả lời</dt><dd id="reply-total">0</dd></div>
+            <div class="stat-alert"><dt>Cần xử lý</dt><dd id="handoff-metric">0</dd></div>
+            <div><dt>Sản phẩm duyệt</dt><dd id="product-metric">00</dd></div>
+          </dl>
+          <div class="session-actions">
+            <button id="takeover-button" class="button outline" disabled>Tiếp quản phiên</button>
+            <button id="session-button" class="button primary">Bắt đầu phiên</button>
+          </div>
+        </div>
+
+        <div class="studio">
+          <section class="panel preview-panel" id="on-air-panel" aria-label="Xem trước màn hình phát sóng">
+            <div class="panel-heading"><h2>Màn hình live</h2><span class="on-air-status" id="on-air-status">ĐANG KIỂM TRA</span></div>
+            <div class="preview-stage" id="preview-stage">
+              <div class="phone"><iframe src="/display?guide=1&avatar=1" title="Xem trước màn hình live dọc 9:16" tabindex="-1"></iframe></div>
+            </div>
+            <div class="on-air-copy"><strong id="on-air-title">Đang tải sản phẩm…</strong><p id="on-air-summary">Đang đồng bộ với màn hình live.</p></div>
+            <label class="pin-row">Đang ghim trên TikTok<select id="pin-select"></select></label>
+            <div class="on-air-actions"><button id="on-air-select" class="button primary">Chọn sản phẩm</button><a id="on-air-open" class="button outline" href="/display" target="_blank" rel="noopener">Mở toàn màn hình</a></div>
+          </section>
+
+          <section class="panel chat-panel">
+            <div class="panel-heading"><h2>Bình luận</h2><span class="live-chip" id="chat-chip"><i></i> ĐANG CHỜ</span></div>
+            <div class="chat-feed" id="chat-feed"></div>
+            <div class="sample-row">
+              <button class="sample-question">Giá bao nhiêu vậy shop?</button>
+              <button class="sample-question">Còn màu xanh không?</button>
+              <button class="sample-question">Khi nào giao tới?</button>
+            </div>
+            <div class="chat-composer"><input id="chat-input" placeholder="Gõ câu hỏi thử…" aria-label="Tin nhắn thử" /><button id="send-button" class="button primary" aria-label="Gửi câu hỏi thử">Gửi</button></div>
+          </section>
+
+          <aside class="side">
+            <section class="panel">
+              <div class="panel-heading"><h2>Cần duyệt</h2><span id="queue-count" class="queue-count">0</span></div>
+              <div id="approval-queue" class="approval-queue"><div class="queue-empty">Không có câu thử chờ duyệt</div></div>
+            </section>
+
+            <section class="panel">
+              <div class="setting">
+                <div><strong>Trợ lý AI</strong><small id="ai-control-caption">Đang tắt</small></div>
+                <button class="toggle" id="ai-toggle" role="switch" aria-checked="false" aria-label="Bật trợ lý AI" disabled><span></span></button>
+              </div>
+              <div class="ai-state"><i class="dot gray-dot" id="ai-dot"></i><b id="ai-status">Đang chờ</b><span id="ai-caption">Bật khi phiên bắt đầu</span></div>
+              <div class="setting">
+                <div><strong>Đọc câu trả lời</strong><small>Dùng giọng chọn bên dưới</small></div>
+                <button id="tts-toggle" class="toggle" role="switch" aria-checked="false" aria-label="Bật đọc giọng nói"><span></span></button>
+              </div>
+              <div class="tts-voice-controls"><select id="tts-voice-select" aria-label="Giọng đọc tiếng Việt" disabled><option>Đang tải giọng…</option></select><button type="button" id="tts-preview" class="button outline" disabled>Nghe thử</button></div>
+              <small id="tts-voice-note" class="hint" role="status"></small>
+              <div class="setting">
+                <div><strong>Tự giới thiệu sản phẩm</strong><small id="proactive-note"></small></div>
+                <select id="intro-mode" aria-label="Chế độ tự giới thiệu sản phẩm"><option value="off">Tắt</option><option value="silence">Khi im lặng 60 giây</option><option value="continuous">Liên tục</option></select>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="setting">
+                <div><strong>Bình luận TikTok</strong><small id="tiktok-reader-status" class="reader-status">Đang kiểm tra…</small></div>
+                <button id="tiktok-reader-toggle" class="button outline">Kết nối reader</button>
+              </div>
+              <div class="setting">
+                <div><strong>Tự trả lời bình luận</strong><small id="tiktok-ai-note"></small></div>
+                <button id="tiktok-ai-toggle" class="toggle" role="switch" aria-checked="false" aria-label="Bật AI xử lý bình luận TikTok"><span></span></button>
+              </div>
+              <small class="hint">Tối đa 10 câu gọi AI mỗi phút. Email, số điện thoại được ẩn; nickname không gửi. Gemini Free có thể dùng nội dung để cải thiện dịch vụ.</small>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page hidden" id="products-view">
+        <div class="page-heading">
+          <div><h1>Sản phẩm</h1><p>AI chỉ dùng sản phẩm đã duyệt. Chỉ duyệt khi đã đối chiếu thông tin thật.</p></div>
+          <button id="add-product" class="button primary">Thêm sản phẩm</button>
+        </div>
+        <div class="catalog-bar">
+          <strong id="catalog-count">Đang tải…</strong><span id="catalog-ready-count"></span><span id="catalog-review-count"></span>
+          <button id="clear-display" class="text-button" type="button">Ẩn nội dung trên màn hình live</button>
+        </div>
+        <div id="catalog-error" class="catalog-error hidden"></div>
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+
+      <section class="page hidden" id="guide-view">
+        <div class="page-heading"><div><h1>Hướng dẫn một phiên live</h1><p>Làm lần lượt từ trên xuống.</p></div></div>
+        <ol class="guide-steps">
+          <li><h2>Chuẩn bị sản phẩm</h2><p>Kiểm tra giá, điền mục “Khách hay hỏi”, duyệt sản phẩm và nhập số trong giỏ hàng TikTok.</p></li>
+          <li><h2>Nối bình luận</h2><p>Mở TikFinity Desktop, rồi bấm <b>Kết nối reader</b> ở Phòng live.</p></li>
+          <li><h2>Phát hình</h2><p>Trong TikTok LIVE Studio, thêm nguồn Link <code>http://127.0.0.1.nip.io:3001/display?avatar=1</code> và một nguồn camera, rồi bắt đầu live.</p></li>
+          <li><h2>Gắn giỏ hàng</h2><p>Mở <code>https://shop.tiktok.com/streamer/welcome</code>, thêm và ghim sản phẩm. Chọn cùng sản phẩm ở ô <b>Đang ghim trên TikTok</b>.</p></li>
+          <li><h2>Chạy và giám sát</h2><p>Bấm <b>Bắt đầu phiên</b>, giữ tab này mở. Cần can thiệp thì bấm <b>Tiếp quản</b> rồi tự gõ câu trả lời.</p></li>
+        </ol>
+      </section>
+    </main>
+
+    <dialog id="product-dialog"><form method="dialog" id="product-form">
+      <div class="dialog-heading"><h2 id="dialog-title">Thêm sản phẩm</h2><button class="close-dialog" value="cancel" aria-label="Đóng"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+      <input type="hidden" id="edit-id" />
+      <div class="autofill">
+        <label>Dán mô tả sản phẩm để AI tự điền<textarea id="autofill-text" rows="4" maxlength="20000" placeholder="Mở trang sản phẩm, chép tên, giá, mô tả, thông số, bảo hành… rồi dán vào đây"></textarea></label>
+        <button type="button" id="autofill-run" class="button outline">AI tự điền</button>
+        <small>AI chỉ điền các ô còn trống. Đọc lại, nhất là giá, trước khi lưu. Ảnh tải lên sau.</small>
+      </div>
+      <details class="editor-section" open><summary>Thông tin sản phẩm <small>Tên và giá là bắt buộc</small></summary><div class="editor-section-body">
+        <label>Tên sản phẩm *<input id="field-name" required maxlength="200" placeholder="Tên khách sẽ nhận ra khi nghe giới thiệu" /></label>
+        <div class="form-two"><label>SKU / mã hàng <small>Không bắt buộc</small><input id="field-sku" maxlength="80" placeholder="Mã của shop" /></label><label>Danh mục <small>Không bắt buộc</small><input id="field-category" maxlength="120" placeholder="Ví dụ: phụ kiện gaming" /></label></div>
+        <div class="form-two"><label>Giá niêm yết (₫) *<input id="field-list-price" type="number" min="0" required placeholder="Ví dụ: 299000" /></label><label>Giá trong giỏ hàng (₫) <small>Đúng giá khách thấy</small><input id="field-live-price" type="number" min="0" placeholder="Giá đang áp dụng khi live" /></label></div>
+      </div></details>
+      <details class="editor-section"><summary>Nội dung giới thiệu <small>Dùng khi demo live</small></summary><div class="editor-section-body">
+        <label>Lời giới thiệu ngắn <small>Tối đa 10.000 ký tự</small><textarea id="field-description" rows="3" maxlength="10000" placeholder="Viết 1–2 câu tự nhiên: sản phẩm là gì, dành cho ai, lợi ích chính là gì?"></textarea></label>
+        <label>Điểm nổi bật đã xác nhận <small>Tối đa 100 ý, mỗi ý 2.000 ký tự</small><textarea id="field-selling-points" rows="4" placeholder="Mỗi dòng một ý cụ thể, không ghi claim chưa kiểm chứng. Ví dụ:\nBề mặt Artemis99 control\nKích thước 90 × 40 cm\nBảo hành 12 tháng"></textarea></label>
+        <div class="form-two"><label>Chất liệu<input id="field-materials" maxlength="4000" placeholder="Ví dụ: vải dệt, đế cao su" /></label><label>Kích thước / dung tích<input id="field-dimensions" maxlength="4000" placeholder="Ví dụ: 90 × 40 cm" /></label></div>
+        <div class="form-two"><label>Cách sử dụng<textarea id="field-usage" rows="2" maxlength="10000" placeholder="Hướng dẫn sử dụng nếu khách thường hỏi"></textarea></label><label>Bảo quản<textarea id="field-care" rows="2" maxlength="10000" placeholder="Cách vệ sinh hoặc bảo quản"></textarea></label></div>
+      </div></details>
+      <details class="editor-section" open><summary>Khách hay hỏi <small>Điền càng đủ, AI tư vấn càng tốt; không biết thì để trống</small></summary><div class="editor-section-body">
+        <label>Phù hợp với ai, dùng khi nào<input id="buyer-audience" maxlength="2000" placeholder="Ví dụ: người ngồi làm việc nhiều, góc bàn nhỏ" /></label>
+        <label>Trong hộp / bộ sản phẩm có gì<input id="buyer-box" maxlength="2000" placeholder="Ví dụ: 1 kệ, 4 chân đế, ốc vít, hướng dẫn lắp" /></label>
+        <label>Điều khách hay lo trước khi mua<input id="buyer-concern" maxlength="2000" placeholder="Ví dụ: tự lắp 10 phút, không cần khoan; chọn size theo cân nặng" /></label>
+        <label>Bảo hành<input id="buyer-warranty" maxlength="2000" placeholder="Ví dụ: bảo hành 12 tháng cho khung" /></label>
+        <label>Đổi trả<input id="buyer-return" maxlength="2000" placeholder="Ghi đúng như trên trang sản phẩm" /></label>
+        <label>Ưu đãi đang có<input id="buyer-promo" maxlength="2000" placeholder="Nhớ xóa khi hết hạn" /></label>
+        <label>Thương hiệu, xuất xứ<input id="buyer-origin" maxlength="2000" placeholder="Ví dụ: Epione, sản xuất tại Việt Nam" /></label>
+        <label>Link sản phẩm (chỉ để bạn tra cứu, AI không đọc)<input id="buyer-link" maxlength="2000" placeholder="Dán link sản phẩm" /></label>
+      </div></details>
+      <details class="editor-section"><summary>Biến thể và tồn kho <small>Cần ít nhất một lựa chọn để duyệt</small></summary><div class="editor-section-body"><p class="editor-help">Không có màu/size? Giữ dòng “Mặc định”. Nếu có nhiều lựa chọn, mỗi dòng có tồn kho riêng. Bán affiliate thì để nguyên số lớn, chỉ ghi 0 khi hết hàng.</p><div class="variant-editor-head"><strong>Các lựa chọn bán</strong><button type="button" id="add-variant" class="text-button">Thêm biến thể</button></div><div class="variant-column-head"><span>Tên / màu / size</span><span>Thuộc tính</span><span>SKU riêng</span><span>Giá riêng</span><span>Tồn kho</span><span></span></div><div id="variant-list" class="variant-list"></div></div></details>
+      <details class="editor-section"><summary>Giao hàng <small>Tùy chọn</small></summary><div class="editor-section-body">
+        <div class="form-two"><label>Thời gian giao tối thiểu (ngày)<input id="field-shipping-min" type="number" min="0" placeholder="Ví dụ: 2" /></label><label>Thời gian giao tối đa (ngày)<input id="field-shipping-max" type="number" min="0" placeholder="Ví dụ: 5" /></label></div>
+        <div class="form-two"><label>Phí giao hàng (₫)<input id="field-shipping-fee" type="number" min="0" placeholder="Để trống nếu tùy khu vực" /></label><label>Điều kiện / ghi chú<input id="field-shipping-note" maxlength="1000" placeholder="Khu vực, điều kiện freeship…" /></label></div>
+      </div></details>
+      <details class="editor-section"><summary>Kiến thức AI <small>Thông số, từ khóa, FAQ</small></summary><div class="editor-section-body">
+        <div class="optional-subsection"><strong>Thông số chi tiết</strong><p class="editor-help">Mỗi dòng là một dữ kiện riêng để AI tìm đúng câu trả lời. Giá trị hỗ trợ tối đa 10.000 ký tự; có thể thêm nhiều dòng.</p><div id="fact-list" class="knowledge-list"></div><button type="button" id="add-fact" class="add-knowledge">Thêm thông số</button></div>
+        <div class="optional-subsection"><strong>Từ khóa và tên gọi khác</strong><label>Model / biệt danh / cách khách thường gọi<textarea id="field-aliases" rows="2" placeholder="Mỗi dòng hoặc dấu phẩy một tên gọi"></textarea></label><label>Từ khóa tìm kiếm<textarea id="field-keywords" rows="2" placeholder="Từ đồng nghĩa, thuật ngữ khách thường dùng"></textarea></label></div>
+        <div class="optional-subsection"><strong>Câu hỏi thường gặp</strong><p class="editor-help">Có thể thêm nhiều cặp hỏi đáp. Với nhiều cách hỏi tương tự, giữ một câu trả lời chuẩn và thêm các cách hỏi vào từ khóa. Câu hỏi tối đa 5.000 ký tự; câu trả lời tối đa 10.000 ký tự.</p><div id="faq-list" class="knowledge-list"></div><button type="button" id="add-faq" class="add-knowledge">Thêm câu hỏi</button></div>
+      </div></details>
+      <div class="form-actions"><button class="button outline" value="cancel">Hủy</button><button id="save-product" class="button primary" value="default">Lưu sản phẩm</button></div>
+    </form></dialog>
+    <dialog id="media-dialog"><form method="dialog" id="media-form"><div class="dialog-heading"><h2 id="media-dialog-title">Ảnh và video</h2><button class="close-dialog" value="cancel" aria-label="Đóng"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><input type="hidden" id="media-product-id" /><section class="upload-box"><label>Tải ảnh/video từ máy · giữ Ctrl để chọn nhiều tệp<input id="media-file" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime" required /></label><div class="form-two"><label>Ghi chú nội dung ảnh · AI dùng để chọn ảnh phù hợp<input id="media-alt" maxlength="500" placeholder="Ví dụ: Cận cảnh khung bàn và chân nâng hạ" /></label><label>Chú thích bổ sung<input id="media-caption" maxlength="500" placeholder="Góc chụp, bộ phận, chi tiết cần lưu ý" /></label></div><label class="checkbox-label"><input id="media-primary" type="checkbox" /> Đặt ảnh đầu tiên làm ảnh chính</label><p class="media-hint">Ghi rõ ảnh/video đang thể hiện bộ phận nào, ví dụ “khung bàn”, “mặt bàn”, “cổng kết nối”. AI sẽ dựa vào ghi chú này để chọn hình minh họa. Tối đa 250 MB mỗi tệp.</p><button id="upload-media" class="button primary" value="default">Tải lên</button></section><div class="media-toolbar"><strong>Đã tải lên</strong><button type="button" id="approve-all-media" class="button outline">Duyệt tất cả ảnh/video</button></div><div id="media-list" class="media-list"></div><div class="form-actions"><button class="button outline" value="cancel">Đóng</button></div></form></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

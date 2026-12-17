@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121116" />
+    <title>Live Desk · Màn hình phát sóng</title>
+    <link rel="stylesheet" href="./display.css" />
+  </head>
+  <body>
+    <main class="broadcast" aria-live="polite">
+      <section class="product-stage" id="product-stage">
+        <div class="stage-glow"></div>
+        <div class="product-visual" id="product-visual">
+          <img id="product-image" alt="" />
+          <video id="product-video" muted loop playsinline></video>
+          <div class="media-empty" id="media-empty"><span>✳</span><strong>Sẵn sàng giới thiệu sản phẩm</strong><small>Chọn sản phẩm từ phòng điều khiển</small></div>
+        </div>
+        <div class="visual-caption" id="visual-caption">HÌNH ẢNH SẢN PHẨM ĐÃ DUYỆT</div>
+        <div class="media-counter" id="media-counter"></div>
+      </section>
+
+      <section class="product-details" id="product-details">
+        <div class="section-label"><i></i> SẢN PHẨM ĐANG GIỚI THIỆU</div>
+        <h1 id="product-name">Chưa chọn sản phẩm</h1>
+        <p id="product-description" class="description"></p>
+        <div class="price-block">
+          <div class="price-current" id="product-price">—</div>
+          <div class="price-old" id="list-price"></div>
+        </div>
+      </section>
+
+      <section class="answer-card" id="answer-card" aria-label="Câu trả lời đang phát">
+        <div class="answer-heading"><span class="sound-mark">♫</span><span>TRẢ LỜI KHÁN GIẢ</span></div>
+        <p id="answer-text">Câu trả lời đã duyệt sẽ hiển thị tại đây.</p>
+      </section>
+      <img class="avatar hidden" id="avatar" alt="" src="/avatar/im-lang.png" />
+      <div class="guide hidden" id="guide" aria-hidden="true">
+        <div class="guide-top">TikTok: tên kênh, số người xem</div>
+        <div class="guide-comments">Vùng bình luận TikTok</div>
+        <div class="guide-avatar">Đặt avatar AI ở đây</div>
+        <div class="guide-bottom">TikTok: ô nhập, quà, chia sẻ</div>
+      </div>
+    </main>
+    <script src="./display.js"></script>
+  </body>
+</html>
